@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Human Chats | Admin - TechnoFix AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #020617);
+            color: #fff;
+            display: flex;
+        }
+
+        /* Sidebar styles (copy from admin_dashboard) */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: #111827;
+            padding: 30px 20px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            border-right: 1px solid rgba(255,255,255,0.1);
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            color: #38bdf8;
+            margin-bottom: 40px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .sidebar a:hover {
+            background: rgba(56, 189, 248, 0.1);
+            color: #38bdf8;
+            transform: translateX(5px);
+        }
+
+        .sidebar a.active {
+            background: #38bdf8;
+            color: #000;
+        }
+
+        .main {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px 25px;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .welcome h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, #38bdf8, #7dd3fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            padding: 10px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(56, 189, 248, 0.1);
+            padding: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #38bdf8;
+            color: #000;
+            font-weight: 600;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            color: #cbd5e1;
+        }
+
+        tr {
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        tr:hover {
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .status-pending { background: #facc15; color: #000; }
+        .status-in_progress { background: #38bdf8; color: #000; }
+        .status-completed { background: #22c55e; color: #000; }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid #38bdf8;
+            border-radius: 8px;
+            color: #fff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+       <div class="sidebar">
+        <h2><i class="fas fa-bolt"></i> TechnoFix AI</h2>
+        <a href="{{ url_for('admin_dashboard') }}" {% if request.endpoint == 'admin_dashboard' %}class="active"{% endif %}>
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+        </a>
+        <a href="{{ url_for('admin_customers') }}" {% if request.endpoint == 'admin_customers' %}class="active"{% endif %}>
+            <i class="fas fa-users"></i> Customers
+        </a>
+        <a href="{{ url_for('admin_technicians') }}" {% if request.endpoint == 'admin_technicians' %}class="active"{% endif %}>
+            <i class="fas fa-tools"></i> Technicians
+        </a>
+        <a href="{{ url_for('admin_bookings') }}" {% if request.endpoint == 'admin_bookings' %}class="active"{% endif %}>
+            <i class="fas fa-calendar-check"></i> Bookings
+        </a>
+        <a href="{{ url_for('admin_ai_chats') }}" {% if request.endpoint == 'admin_ai_chats' %}class="active"{% endif %}>
+            <i class="fas fa-robot"></i> AI Chats
+        </a>
+        <!-- Human Chats Link -->
+        <a href="{{ url_for('admin_human_chats') }}" {% if request.endpoint == 'admin_human_chats' %}class="active"{% endif %}>
+            <i class="fas fa-comments"></i> Customer ⇔ Tech Chats
+        </a>
+        <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="welcome">
+                <h1>Customer ⇔ Technician Chats</h1>
+                <p>View all conversations between customers and technicians</p>
+            </div>
+            <a href="{{ url_for('admin_dashboard') }}" class="logout-btn">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Customer</th>
+                        <th>Technician</th>
+                        <th>Service</th>
+                        <th>Status</th>
+                        <th>Messages</th>
+                        <th>Last Message</th>
+                        <th>Last Time</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for chat in chats %}
+                    <tr>
+                        <td>{{ chat.booking_id }}</td>
+                        <td>
+                            <i class="fas fa-user"></i> {{ chat.customer_name }}
+                        </td>
+                        <td>
+                            {% if chat.technician_name != 'Unassigned' %}
+                                <i class="fas fa-tools"></i> {{ chat.technician_name }}
+                            {% else %}
+                                <span style="color: #ef4444;">{{ chat.technician_name }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ chat.service_name }}</td>
+                        <td>
+                            <span class="status-badge status-{{ chat.booking_status|lower }}">
+                                {{ chat.booking_status }}
+                            </span>
+                        </td>
+                        <td style="text-align: center;">
+                            <i class="fas fa-comment-dots"></i> {{ chat.message_count }}
+                        </td>
+                        <td>{{ chat.last_message[:50] }}{% if chat.last_message|length > 50 %}...{% endif %}</td>
+                        <td>{{ chat.last_message_time }}</td>
+                        <td>
+                            <button onclick="viewChat({{ chat.booking_id }})" 
+                                    style="background: #38bdf8; border: none; padding: 5px 12px; border-radius: 5px; cursor: pointer;">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 50px;">
+                            <i class="fas fa-comments" style="font-size: 48px; color: #38bdf8;"></i>
+                            <h3>No Human Chats Yet</h3>
+                            <p>When customers and technicians start chatting, conversations will appear here.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function viewChat(bookingId) {
+            window.location.href = "/admin/view-chat/" + bookingId;
+        }
+    </script>
+</body>
+</html>
